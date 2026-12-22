@@ -1,0 +1,295 @@
+
+/* ==============================
+   GLOBAL STYLING
+============================== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #ffffff;
+    background:
+        radial-gradient(ellipse at 50% 40%, #101d69 0%, transparent 45%),
+        linear-gradient(135deg, #020617, #03052c 55%, #000000);
+    overflow: hidden;
+    position: relative;
+}
+
+/* Background glowing effects */
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: 0.25;
+    z-index: -1;
+}
+
+body::before {
+    background: #174cff;
+    top: -120px;
+    left: -100px;
+}
+
+body::after {
+    background: #641bff;
+    bottom: -150px;
+    right: -100px;
+}
+
+/* ==============================
+   TOP ACTION BUTTON
+============================== */
+
+.actions {
+    position: fixed;
+    top: 28px;
+    right: 30px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    z-index: 10;
+}
+
+.actions button {
+    height: 48px;
+    padding: 0 26px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(120, 160, 255, 0.4);
+    border-radius: 30px;
+    backdrop-filter: blur(12px);
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.actions button:hover {
+    background: #2454ff;
+    border-color: #6595ff;
+    box-shadow: 0 0 25px rgba(45, 95, 255, 0.7);
+    transform: translateY(-3px);
+}
+
+#logoutBtn {
+    min-width: 130px;
+}
+
+/* ==============================
+   ASSISTANT IMAGE CARD
+============================== */
+
+.avatar {
+    width: 345px;
+    height: 420px;
+    max-width: 80vw;
+    border-radius: 25px;
+    overflow: hidden;
+    position: relative;
+    background: #050b1c;
+    border: 1px solid rgba(90, 140, 255, 0.4);
+    box-shadow:
+        0 0 25px rgba(40, 110, 255, 0.3),
+        0 0 70px rgba(40, 100, 255, 0.15);
+    animation: avatarFloat 4s ease-in-out infinite;
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+@keyframes avatarFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+/* ==============================
+   ASSISTANT NAME
+============================== */
+
+.name {
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-shadow: 0 0 15px rgba(75, 130, 255, 0.8);
+}
+
+/* ==============================
+   ANIMATED MICROPHONE RING
+============================== */
+
+.ring {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto;
+    display: grid;
+    place-items: center;
+    border: 2px solid rgba(70, 120, 255, 0.5);
+    border-radius: 50%;
+    background: rgba(35, 75, 220, 0.08);
+    box-shadow:
+        0 0 25px rgba(45, 95, 255, 0.5),
+        inset 0 0 20px rgba(45, 95, 255, 0.3);
+    cursor: pointer;
+    transition: box-shadow 0.3s ease;
+}
+
+.ring::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    background: rgba(35, 75, 220, 0.12);
+    border: 1px solid rgba(100, 150, 255, 0.5);
+    box-shadow: 0 0 20px rgba(50, 100, 255, 0.5);
+    pointer-events: none;
+}
+
+.ring:hover {
+    box-shadow:
+        0 0 35px rgba(45, 95, 255, 0.9),
+        inset 0 0 25px rgba(45, 95, 255, 0.5);
+}
+
+/* Listening animation */
+
+.ring.listening {
+    border-color: #00e5ff;
+    animation: listeningPulse 1s ease-in-out infinite alternate;
+}
+
+.ring.listening::before {
+    border-color: #00eaff;
+    box-shadow: 0 0 35px #00eaff;
+}
+
+@keyframes listeningPulse {
+    from {
+        box-shadow: 0 0 15px #0066ff;
+    }
+
+    to {
+        box-shadow: 0 0 40px #00eaff;
+    }
+}
+
+/* Thinking animation */
+
+.ring.thinking {
+    border-color: #ffaa00;
+    box-shadow: 0 0 30px #ffaa00;
+    animation: thinkingPulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes thinkingPulse {
+    from {
+        opacity: 0.5;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Speaking animation */
+
+.ring.speaking {
+    border-color: #00ffcc;
+    animation: speakingPulse 0.7s ease-in-out infinite alternate;
+}
+
+.ring.speaking::before {
+    border-color: #00ffcc;
+    box-shadow: 0 0 35px #00ffcc;
+}
+
+@keyframes speakingPulse {
+    from {
+        box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+    }
+
+    to {
+        box-shadow: 0 0 45px rgba(0, 255, 204, 1);
+    }
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+============================== */
+
+@media (max-width: 600px) {
+    body {
+        gap: 20px;
+        padding: 20px 10px;
+    }
+
+    .actions {
+        top: 15px;
+        right: 15px;
+    }
+
+    .actions button {
+        height: 42px;
+        padding: 0 18px;
+        font-size: 13px;
+    }
+
+    .avatar {
+        width: 280px;
+        height: 350px;
+    }
+
+    .name {
+        font-size: 21px;
+    }
+
+    .ring {
+        width: 95px;
+        height: 95px;
+    }
+
+    .ring::before {
+        width: 62px;
+        height: 62px;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .avatar,
+    .ring {
+        animation: none !important;
+    }
+}

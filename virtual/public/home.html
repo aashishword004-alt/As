@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Assistant</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #fff;
+      background: linear-gradient(180deg, #02024f 0%, #01012a 35%, #000 70%);
+      overflow: hidden;
+    }
+
+    /* top-right buttons */
+    .actions {
+      position: fixed;
+      top: 28px;
+      right: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 22px;
+    }
+
+    .actions button {
+      height: 66px;
+      padding: 0 28px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #000;
+      background: #fff;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .actions button:hover { transform: translateY(-2px); box-shadow: 0 0 18px rgba(76, 155, 255, 0.6); }
+    #logoutBtn { min-width: 172px; }
+
+    /* assistant image card */
+    .avatar {
+      width: 345px;
+      height: 460px;
+      max-width: 80vw;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #050b1c;
+      box-shadow: 0 0 40px rgba(40, 140, 255, 0.35);
+    }
+    .avatar svg, .avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    .name { font-size: 20px; font-weight: 600; }
+
+    /* animated ring (idle = spinning, speaking = pulsing) */
+    .ring {
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      border: 5px solid transparent;
+      border-top-color: #2d4bff;
+      border-right-color: #1c2fb8;
+      border-bottom-color: #3355ff;
+      box-shadow: 0 0 20px rgba(45, 75, 255, 0.7), inset 0 0 20px rgba(45, 75, 255, 0.5);
+      animation: spin 1.6s linear infinite;
+    }
+    .ring.speaking { animation: spin 1.6s linear infinite, pulse 0.8s ease-in-out infinite alternate; }
+
+    @keyframes spin  { to { transform: rotate(360deg); } }
+    @keyframes pulse { from { box-shadow: 0 0 12px rgba(45,75,255,.5), inset 0 0 12px rgba(45,75,255,.3); }
+                       to   { box-shadow: 0 0 36px rgba(60,110,255,1), inset 0 0 30px rgba(60,110,255,.8); } }
+
+    .heard { min-height: 24px; font-size: 18px; color: #9db8ff; text-align: center; padding: 0 20px; }
+
+    @media (max-width: 600px) {
+      .actions { top: 14px; right: 14px; gap: 12px; }
+      .actions button { height: 50px; font-size: 15px; padding: 0 18px; }
+      .avatar { height: 380px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="actions">
+    <button id="logoutBtn">Log Out</button>
+    
+  </div>
+
+  <div class="avatar" id="avatar">
+    <img src="./assistant.png" alt="Assistant" />
+  </div>
+
+  <p class="name" id="assistantName">I'm Jarvis</p>
+  <div class="ring" id="ring"></div>
+  <p class="heard" id="heard"></p>
+
+  <script>
+    // --- Settings: change these or load them from your backend ---
+    const assistant = { name: "Jarvis" };
+    document.getElementById("assistantName").textContent = "I'm " + assistant.name;
+    document.title = assistant.name + " | Virtual Assistant";
+
+    // --- Buttons ---
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      // await fetch("http://localhost:8000/api/auth/logout", { method: "POST", credentials: "include" });
+      window.location.href = "login.html";
+    });
+
+    document.getElementById("customizeBtn").addEventListener("click", () => {
+      window.location.href = "customize.html"; // create this page next
+    });
+
+    // --- Voice: click the ring to start listening (Chrome / Edge) ---
+    const ring = document.getElementById("ring");
+    const heard = document.getElementById("heard");
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function speak(text) {
+      const u = new SpeechSynthesisUtterance(text);
+      u.onstart = () => ring.classList.add("speaking");
+      u.onend = () => ring.classList.remove("speaking");
+      speechSynthesis.speak(u);
+    }
+
+    if (SR) {
+      const rec = new SR();
+      rec.lang = "en-IN";
+      rec.onresult = (e) => {
+        const text = e.results[0][0].transcript;
+        heard.textContent = text;
+        // Send `text` to your backend / Gemini here and speak the reply.
+        speak("You said " + text);
+      };
+      rec.onend = () => { try { rec.start(); } catch (_) {} };
+      ring.style.cursor = "pointer";
+      ring.title = "Click to start listening";
+      ring.addEventListener("click", () => { try { rec.start(); } catch (_) {} });
+    } else {
+      heard.textContent = "Voice recognition isn't supported in this browser.";
+    }
+  </script>
+</body>
+</html>
